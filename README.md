@@ -104,6 +104,12 @@ npm run dev
 Адреса backend по умолчанию: `http://localhost:8000` и `ws://localhost:8000`.
 Если backend запущен на другом порту, скопируйте `frontend/.env.example` в `frontend/.env` и поправьте значения.
 
+## Запуск приложения с помощью Docker:
+```bash
+docker compose build
+docker compose up
+```
+
 ## Тесты
 
 ```bash
