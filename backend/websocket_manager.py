@@ -16,7 +16,9 @@ class ConnectionManager:
         self.room_manager = room_manager
         self.connections: Dict[str, Dict[str, WebSocket]] = {}
 
-    def register(self, room_id: str, user_id: str, name: str, websocket: WebSocket) -> dict:
+    def register(
+        self, room_id: str, user_id: str, name: str, websocket: WebSocket
+    ) -> dict:
         room = self.room_manager.get_or_create_room(room_id)
         self.connections.setdefault(room_id, {})[user_id] = websocket
         participant = room.add_participant(user_id, name)
@@ -41,7 +43,9 @@ class ConnectionManager:
         if websocket is not None:
             await websocket.send_text(json.dumps(message, ensure_ascii=False))
 
-    async def broadcast(self, room_id: str, message: dict, exclude_user_id: Optional[str] = None) -> int:
+    async def broadcast(
+        self, room_id: str, message: dict, exclude_user_id: Optional[str] = None
+    ) -> int:
         """Отправляет сообщение всем подключённым в комнате, кроме exclude_user_id."""
         sent = 0
         for user_id, websocket in list(self.connections.get(room_id, {}).items()):
@@ -50,11 +54,17 @@ class ConnectionManager:
             try:
                 await websocket.send_text(json.dumps(message, ensure_ascii=False))
                 sent += 1
-            except Exception as error:  # мёртвое соединение не должно ломать рассылку остальным
-                print(f"[ws] не удалось отправить сообщение пользователю {user_id}: {error}")
+            except (
+                Exception
+            ) as error:  # мёртвое соединение не должно ломать рассылку остальным
+                print(
+                    f"[ws] не удалось отправить сообщение пользователю {user_id}: {error}"
+                )
         return sent
 
-    async def handle_message(self, room_id: str, user_id: str, raw_message: str) -> None:
+    async def handle_message(
+        self, room_id: str, user_id: str, raw_message: str
+    ) -> None:
         """Разбирает сообщение клиента и рассылает результат остальным.
 
         Валидация намеренно минимальная: проверяется только наличие поля type
@@ -63,11 +73,15 @@ class ConnectionManager:
         try:
             message = json.loads(raw_message)
         except (json.JSONDecodeError, TypeError):
-            await self.send(room_id, user_id, {"type": "error", "message": "Некорректный JSON"})
+            await self.send(
+                room_id, user_id, {"type": "error", "message": "Некорректный JSON"}
+            )
             return
 
         if not isinstance(message, dict):
-            await self.send(room_id, user_id, {"type": "error", "message": "Ожидался JSON-объект"})
+            await self.send(
+                room_id, user_id, {"type": "error", "message": "Ожидался JSON-объект"}
+            )
             return
 
         message_type = message.get("type")
@@ -76,7 +90,11 @@ class ConnectionManager:
         if message_type == "draw":
             element = message.get("element")
             if not isinstance(element, dict):
-                await self.send(room_id, user_id, {"type": "error", "message": "В сообщении draw нет поля element"})
+                await self.send(
+                    room_id,
+                    user_id,
+                    {"type": "error", "message": "В сообщении draw нет поля element"},
+                )
                 return
             element.setdefault("id", uuid.uuid4().hex[:10])
             element["author_id"] = user_id
@@ -88,7 +106,9 @@ class ConnectionManager:
             )
         elif message_type == "clear":
             room.clear()
-            await self.broadcast(room_id, {"type": "clear", "from": user_id}, exclude_user_id=user_id)
+            await self.broadcast(
+                room_id, {"type": "clear", "from": user_id}, exclude_user_id=user_id
+            )
         elif message_type == "join":
             participant = room.participants.get(user_id)
             new_name = message.get("name")
@@ -112,4 +132,11 @@ class ConnectionManager:
         elif message_type == "ping":
             await self.send(room_id, user_id, {"type": "pong"})
         else:
-            await self.send(room_id, user_id, {"type": "error", "message": f"Неизвестный тип сообщения: {message_type}"})
+            await self.send(
+                room_id,
+                user_id,
+                {
+                    "type": "error",
+                    "message": f"Неизвестный тип сообщения: {message_type}",
+                },
+            )

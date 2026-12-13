@@ -35,7 +35,9 @@ def health() -> dict:
     return {
         "status": "ok",
         "rooms": len(room_manager.rooms),
-        "connections": sum(len(room_connections) for room_connections in manager.connections.values()),
+        "connections": sum(
+            len(room_connections) for room_connections in manager.connections.values()
+        ),
     }
 
 
@@ -99,7 +101,10 @@ async def whiteboard_websocket(websocket: WebSocket, room_id: str) -> None:
 
         # Новому участнику сразу отдаём текущее состояние доски.
         await websocket.send_text(
-            json.dumps({"type": "init", "room": room.snapshot(), "you": participant}, ensure_ascii=False)
+            json.dumps(
+                {"type": "init", "room": room.snapshot(), "you": participant},
+                ensure_ascii=False,
+            )
         )
         # Остальных уведомляем о новом участнике.
         await manager.broadcast(
