@@ -132,7 +132,7 @@ jobs:
         working-directory: current
         run: |
           python scripts/compare_lint.py \
-            --baseline ../baseline/reports \
+            --baseline ../reports \
             --current reports
 
       - name: Run backend tests
