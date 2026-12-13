@@ -1,7 +1,7 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
-import HomePage from "./pages/HomePage";
-import RoomPage from "./pages/RoomPage";
+import HomePage from './pages/HomePage';
+import RoomPage from './pages/RoomPage';
 
 export default function App() {
   return (

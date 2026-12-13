@@ -1,15 +1,15 @@
-import type { ToolType } from "../types";
-import "./Toolbar.css";
+import type { ToolType } from '../types';
+import './Toolbar.css';
 
 const TOOLS: { id: ToolType; label: string }[] = [
-  { id: "freehand", label: "Карандаш" },
-  { id: "line", label: "Линия" },
-  { id: "rectangle", label: "Прямоугольник" },
-  { id: "circle", label: "Круг" },
-  { id: "text", label: "Текст" },
+  { id: 'freehand', label: 'Карандаш' },
+  { id: 'line', label: 'Линия' },
+  { id: 'rectangle', label: 'Прямоугольник' },
+  { id: 'circle', label: 'Круг' },
+  { id: 'text', label: 'Текст' },
 ];
 
-const COLORS = ["#111827", "#dc2626", "#2563eb", "#16a34a", "#d97706", "#7c3aed"];
+const COLORS = ['#111827', '#dc2626', '#2563eb', '#16a34a', '#d97706', '#7c3aed'];
 
 interface Props {
   tool: ToolType;
@@ -21,7 +21,15 @@ interface Props {
   onClear: () => void;
 }
 
-export default function Toolbar({ tool, color, width, onToolChange, onColorChange, onWidthChange, onClear }: Props) {
+export default function Toolbar({
+  tool,
+  color,
+  width,
+  onToolChange,
+  onColorChange,
+  onWidthChange,
+  onClear,
+}: Props) {
   return (
     <div className="toolbar">
       <div className="toolbar__group">
@@ -29,7 +37,7 @@ export default function Toolbar({ tool, color, width, onToolChange, onColorChang
           <button
             key={item.id}
             type="button"
-            className={item.id === tool ? "toolbar__tool toolbar__tool_active" : "toolbar__tool"}
+            className={item.id === tool ? 'toolbar__tool toolbar__tool_active' : 'toolbar__tool'}
             onClick={() => onToolChange(item.id)}
           >
             {item.label}
@@ -44,7 +52,7 @@ export default function Toolbar({ tool, color, width, onToolChange, onColorChang
             key={value}
             type="button"
             aria-label={`Цвет ${value}`}
-            className={value === color ? "toolbar__color toolbar__color_active" : "toolbar__color"}
+            className={value === color ? 'toolbar__color toolbar__color_active' : 'toolbar__color'}
             style={{ background: value }}
             onClick={() => onColorChange(value)}
           />

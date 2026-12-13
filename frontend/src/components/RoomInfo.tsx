@@ -1,14 +1,14 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 
-import { buildRoomLink } from "../services/api";
-import type { Participant } from "../types";
-import "./RoomInfo.css";
+import { buildRoomLink } from '../services/api';
+import type { Participant } from '../types';
+import './RoomInfo.css';
 
 const STATUS_LABELS: Record<string, string> = {
-  connecting: "Подключение...",
-  online: "Онлайн",
-  offline: "Нет соединения",
+  connecting: 'Подключение...',
+  online: 'Онлайн',
+  offline: 'Нет соединения',
 };
 
 interface Props {
@@ -38,13 +38,15 @@ export default function RoomInfo({ roomId, status, participants, error }: Props)
         <span className="room-info__label">Комната</span>
         <code className="room-info__id">{roomId}</code>
         <button type="button" className="room-info__copy" onClick={handleCopy}>
-          {copied ? "Ссылка скопирована" : "Скопировать ссылку"}
+          {copied ? 'Ссылка скопирована' : 'Скопировать ссылку'}
         </button>
       </div>
 
       <div className="room-info__block">
         <span className="room-info__label">Соединение</span>
-        <span className={`room-info__status room-info__status_${status}`}>{STATUS_LABELS[status] ?? status}</span>
+        <span className={`room-info__status room-info__status_${status}`}>
+          {STATUS_LABELS[status] ?? status}
+        </span>
       </div>
 
       <div className="room-info__block">
