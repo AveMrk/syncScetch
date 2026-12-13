@@ -123,6 +123,11 @@ jobs:
 
           echo "ESLint version:"
           ./current/frontend/node_modules/.bin/eslint --version
+          
+      - name: Link frontend dependencies to baseline
+        run: |
+          ln -s "$GITHUB_WORKSPACE/current/frontend/node_modules" \
+            "$GITHUB_WORKSPACE/baseline/frontend/node_modules"
 
       # ESLint той же версии запускается для обеих веток.
       - name: Run ESLint on baseline
@@ -140,7 +145,7 @@ jobs:
             --config eslint.config.js \
             --format json \
             --output-file ../reports/eslint.json || true
-            
+
       - name: Verify lint reports
         run: |
           echo "Baseline:"
