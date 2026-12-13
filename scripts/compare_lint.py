@@ -43,7 +43,6 @@ def pylint_findings(path: Path, root: Path):
 
     return Counter(findings)
 
-
 def eslint_findings(path: Path, root: Path):
     findings = []
 
@@ -51,10 +50,20 @@ def eslint_findings(path: Path, root: Path):
         file_path = normalize_path(file_result.get("filePath", ""), root)
 
         for message in file_result.get("messages", []):
+            rule = message.get("ruleId") or "fatal"
+
+            # messageId — стабильный идентификатор ошибки.
+            # Если его нет, используем только первую строку сообщения,
+            # исключая абсолютные пути и фрагменты исходного кода.
+            message_id = (
+                message.get("messageId")
+                or message.get("message", "").splitlines()[0].strip()
+            )
+
             findings.append((
                 file_path,
-                message.get("ruleId") or "fatal",
-                message.get("messageId") or message.get("message", "").strip(),
+                rule,
+                message_id,
             ))
 
     return Counter(findings)
