@@ -18,8 +18,13 @@ def load_json(path: Path):
 
 
 def normalize_path(value: str, root: Path) -> str:
-    path = Path(value).resolve()
+    path = Path(value)
     root = root.resolve()
+
+    if path.is_absolute():
+        path = path.resolve()
+    else:
+        path = (root / path).resolve()
 
     try:
         return path.relative_to(root).as_posix()
