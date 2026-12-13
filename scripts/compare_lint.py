@@ -18,16 +18,13 @@ def load_json(path: Path):
 
 
 def normalize_path(value: str, root: Path) -> str:
-    path = Path(value)
+    path = Path(value).resolve()
+    root = root.resolve()
 
-    if path.is_absolute():
-        try:
-            path = path.resolve().relative_to(root.resolve())
-        except ValueError:
-            pass
-
-    return path.as_posix().replace("\\", "/")
-
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return path.as_posix()
 
 def pylint_findings(path: Path, root: Path):
     findings = []
