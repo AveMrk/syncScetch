@@ -54,11 +54,10 @@ def eslint_findings(path: Path, root: Path):
             findings.append((
                 file_path,
                 message.get("ruleId") or "fatal",
-                message.get("message", "").strip(),
+                message.get("messageId") or message.get("message", "").strip(),
             ))
 
     return Counter(findings)
-
 
 def compare(name, baseline, current):
     added = current - baseline
