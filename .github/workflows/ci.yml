@@ -112,6 +112,17 @@ jobs:
         run: |
           pylint --rcfile=backend/pyproject.toml backend \
             --output-format=json > reports/pylint.json || true
+      
+      - name: Debug ESLint config
+        run: |
+          echo "PR config:"
+          ls -lah current/frontend/eslint.config.*
+
+          echo "Baseline config:"
+          ls -lah baseline/frontend/eslint.config.*
+
+          echo "ESLint version:"
+          ./current/frontend/node_modules/.bin/eslint --version
 
       # ESLint той же версии запускается для обеих веток.
       - name: Run ESLint on baseline
