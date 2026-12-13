@@ -1,6 +1,6 @@
-import type { RoomListItem } from "../types";
+import type { RoomListItem } from '../types';
 
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
 
 export interface CreatedRoom {
   room_id: string;
@@ -10,8 +10,8 @@ export interface CreatedRoom {
 
 export async function createRoom(name?: string): Promise<CreatedRoom> {
   const response = await fetch(`${API_URL}/api/rooms`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name: name?.trim() || undefined }),
   });
 

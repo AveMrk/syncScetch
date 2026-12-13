@@ -1,10 +1,13 @@
-import type { DrawElement, ServerMessage } from "../types";
+import type { DrawElement, ServerMessage } from '../types';
 
-const DEFAULT_WS_URL = "ws://localhost:8000";
+const DEFAULT_WS_URL = 'ws://localhost:8000';
 
 /** Собирает адрес WebSocket-комнаты. */
-export function buildWebSocketUrl(roomId: string, baseUrl: string = import.meta.env.VITE_WS_URL ?? DEFAULT_WS_URL): string {
-  return `${baseUrl.replace(/\/+$/, "")}/ws/${roomId}`;
+export function buildWebSocketUrl(
+  roomId: string,
+  baseUrl: string = import.meta.env.VITE_WS_URL ?? DEFAULT_WS_URL,
+): string {
+  return `${baseUrl.replace(/\/+$/, '')}/ws/${roomId}`;
 }
 
 export interface WhiteboardSocketOptions {
@@ -25,7 +28,7 @@ export function createWhiteboardSocket(options: WhiteboardSocketOptions): WebSoc
   const socket = new WebSocket(buildWebSocketUrl(options.roomId));
 
   socket.onopen = () => {
-    socket.send(JSON.stringify({ type: "join", user_id: options.userId, name: options.userName }));
+    socket.send(JSON.stringify({ type: 'join', user_id: options.userId, name: options.userName }));
     options.onOpen?.();
   };
 
@@ -33,7 +36,7 @@ export function createWhiteboardSocket(options: WhiteboardSocketOptions): WebSoc
     try {
       options.onMessage(JSON.parse(String(event.data)) as ServerMessage);
     } catch (parseError) {
-      console.error("Не удалось разобрать сообщение сервера", parseError);
+      console.error('Не удалось разобрать сообщение сервера', parseError);
     }
   };
 
@@ -44,9 +47,9 @@ export function createWhiteboardSocket(options: WhiteboardSocketOptions): WebSoc
 }
 
 export function sendDraw(socket: WebSocket, element: DrawElement): void {
-  socket.send(JSON.stringify({ type: "draw", element }));
+  socket.send(JSON.stringify({ type: 'draw', element }));
 }
 
 export function sendClear(socket: WebSocket): void {
-  socket.send(JSON.stringify({ type: "clear" }));
+  socket.send(JSON.stringify({ type: 'clear' }));
 }

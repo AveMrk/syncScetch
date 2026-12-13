@@ -1,7 +1,7 @@
 /** Временная идентификация пользователя: живёт в sessionStorage вкладки. */
 
-const USER_ID_KEY = "whiteboard.userId";
-const USER_NAME_KEY = "whiteboard.userName";
+const USER_ID_KEY = 'whiteboard.userId';
+const USER_NAME_KEY = 'whiteboard.userName';
 
 export function getUserId(): string {
   let userId = sessionStorage.getItem(USER_ID_KEY);
