@@ -158,7 +158,25 @@ jobs:
           test -s current/reports/eslint.json
           test -s baseline/reports/pylint.json
           test -s current/reports/pylint.json
+      - name: Inspect ESLint baseline and PR
+        run: |
+          echo "=== BASELINE ==="
+          python -c "
+          import json
+          for report in json.load(open('baseline/reports/eslint.json')):
+              if report['filePath'].endswith(('WhiteboardCanvas.tsx', 'useWhiteboard.ts')):
+                  for message in report['messages']:
+                      print(report['filePath'], message['ruleId'], message['message'])
+          "
 
+          echo "=== CURRENT ==="
+          python -c "
+          import json
+          for report in json.load(open('current/reports/eslint.json')):
+              if report['filePath'].endswith(('WhiteboardCanvas.tsx', 'useWhiteboard.ts')):
+                  for message in report['messages']:
+                      print(report['filePath'], message['ruleId'], message['message'])
+          "
       - name: Compare lint results with main
         working-directory: current
         run: |
