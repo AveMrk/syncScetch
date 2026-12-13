@@ -48,7 +48,21 @@ jobs:
       - name: Install frontend dependencies
         working-directory: current/frontend
         run: npm ci
+      - name: Debug frontend dependencies
+        working-directory: current/frontend
+        run: |
+          echo "=== package.json ==="
+          cat package.json
 
+          echo "=== Tailwind installation ==="
+          npm ls tailwindcss
+
+          echo "=== Tailwind resolution ==="
+          node -e "console.log(require.resolve('tailwindcss'))"
+
+          echo "=== PostCSS config ==="
+          cat postcss.config.js
+          
       # Форматируем только файлы, изменённые в PR.
       # Если форматирование изменило файлы, CI завершится ошибкой:
       # разработчик должен применить изменения локально и закоммитить их.
