@@ -145,38 +145,7 @@ jobs:
             --config eslint.config.js \
             --format json \
             --output-file ../reports/eslint.json || true
-
-      - name: Verify lint reports
-        run: |
-          echo "Baseline:"
-          ls -lah baseline/reports/
-
-          echo "Current:"
-          ls -lah current/reports/
-
-          test -s baseline/reports/eslint.json
-          test -s current/reports/eslint.json
-          test -s baseline/reports/pylint.json
-          test -s current/reports/pylint.json
-      - name: Inspect ESLint baseline and PR
-        run: |
-          echo "=== BASELINE ==="
-          python -c "
-          import json
-          for report in json.load(open('baseline/reports/eslint.json')):
-              if report['filePath'].endswith(('WhiteboardCanvas.tsx', 'useWhiteboard.ts')):
-                  for message in report['messages']:
-                      print(report['filePath'], message['ruleId'], message['message'])
-          "
-
-          echo "=== CURRENT ==="
-          python -c "
-          import json
-          for report in json.load(open('current/reports/eslint.json')):
-              if report['filePath'].endswith(('WhiteboardCanvas.tsx', 'useWhiteboard.ts')):
-                  for message in report['messages']:
-                      print(report['filePath'], message['ruleId'], message['message'])
-          "
+      
       - name: Compare lint results with main
         working-directory: current
         run: |
