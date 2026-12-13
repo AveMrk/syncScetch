@@ -126,16 +126,20 @@ jobs:
 
       # ESLint той же версии запускается для обеих веток.
       - name: Run ESLint on baseline
+        working-directory: baseline/frontend
         run: |
-          ./baseline/frontend/node_modules/.bin/eslint ./baseline/frontend \
+          ../../current/frontend/node_modules/.bin/eslint . \
+            --config eslint.config.js \
             --format json \
-            --output-file "$GITHUB_WORKSPACE/baseline/reports/eslint.json" || true
+            --output-file ../reports/eslint.json || true
 
       - name: Run ESLint on PR
+        working-directory: current/frontend
         run: |
-          ./current/frontend/node_modules/.bin/eslint ./current/frontend \
+          npx eslint . \
+            --config eslint.config.js \
             --format json \
-            --output-file "$GITHUB_WORKSPACE/current/reports/eslint.json" || true
+            --output-file ../reports/eslint.json || true
             
       - name: Verify lint reports
         run: |
