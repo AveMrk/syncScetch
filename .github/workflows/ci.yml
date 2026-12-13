@@ -116,7 +116,7 @@ jobs:
       # ESLint той же версии запускается для обеих веток.
       - name: Run ESLint on baseline
         run: |
-          ./current/frontend/node_modules/.bin/eslint ./baseline/frontend \
+          ./baseline/frontend/node_modules/.bin/eslint ./baseline/frontend \
             --format json \
             --output-file "$GITHUB_WORKSPACE/baseline/reports/eslint.json" || true
 
