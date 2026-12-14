@@ -4,9 +4,20 @@ import json
 import uuid
 from typing import Dict, List, Optional
 
+from pydantic import TypeAdapter, ValidationError
 from fastapi import WebSocket
-
+from models import DrawingElement
 from room_manager import RoomManager
+
+MAX_MESSAGE_SIZE = 64 * 1024
+
+allowed_types = {
+    "draw",
+    "clear",
+    "join",
+    "leave",
+    "ping",
+}
 
 
 class ConnectionManager:
@@ -71,6 +82,17 @@ class ConnectionManager:
         и (для draw) наличие объекта element.
         """
         try:
+            message_size = len(raw_message.encode("utf-8"))
+            if message_size > self.MAX_MESSAGE_SIZE:
+                await self.send(
+                    room_id,
+                    user_id,
+                    {
+                        "type": "error",
+                        "message": "Сообщение слишком большое",
+                    },
+                )
+                return
             message = json.loads(raw_message)
         except (json.JSONDecodeError, TypeError):
             await self.send(
@@ -85,17 +107,54 @@ class ConnectionManager:
             return
 
         message_type = message.get("type")
+        if message_type not in allowed_types:
+            await self.send(
+                room_id,
+                user_id,
+                {
+                    "type": "error",
+                    "message": "Неизвестный тип сообщения",
+                },
+            )
+            return
         room = self.room_manager.get_or_create_room(room_id)
+        if room is None:
+            await self.send(
+                room_id,
+                user_id,
+                {
+                    "type": "error",
+                    "message": "Комната не найдена",
+                },
+            )
+            return
 
         if message_type == "draw":
-            element = message.get("element")
-            if not isinstance(element, dict):
+
+            raw_element = message.get("element")
+            if not isinstance(raw_element, dict):
                 await self.send(
                     room_id,
                     user_id,
-                    {"type": "error", "message": "В сообщении draw нет поля element"},
+                    {
+                        "type": "error",
+                        "message": "Отсутствует или некорректно поле element",
+                    },
                 )
                 return
+            try:
+                element = TypeAdapter(DrawingElement).validate_python(raw_element)
+            except ValidationError as error:
+                print("Ошибка валидации:", error.errors())
+                await self.send(
+                    room_id,
+                    user_id,
+                    {"type": "error", "message": "Некорректные данные элемента"},
+                )
+                return
+
+            element = element.model_dump()
+
             element.setdefault("id", uuid.uuid4().hex[:10])
             element["author_id"] = user_id
             room.add_element(element)
