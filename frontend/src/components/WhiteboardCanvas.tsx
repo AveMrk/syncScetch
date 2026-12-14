@@ -1,9 +1,9 @@
-import { useEffect, useRef } from "react";
-import type { MouseEvent } from "react";
+import { useEffect, useRef } from 'react';
+import type { MouseEvent } from 'react';
 
-import { drawElement, renderAll } from "../services/canvasRenderer";
-import type { DrawElement, Point, ToolType } from "../types";
-import "./WhiteboardCanvas.css";
+import { drawElement, renderAll } from '../services/canvasRenderer';
+import type { DrawElement, Point, ToolType } from '../types';
+import './WhiteboardCanvas.css';
 
 interface Props {
   elements: DrawElement[];
@@ -45,8 +45,8 @@ export default function WhiteboardCanvas({ elements, tool, color, width, onAddEl
     };
 
     resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
-    return () => window.removeEventListener("resize", resizeCanvas);
+    window.addEventListener('resize', resizeCanvas);
+    return () => window.removeEventListener('resize', resizeCanvas);
   }, []);
 
   const getPoint = (event: MouseEvent<HTMLCanvasElement>): Point => {
@@ -57,19 +57,36 @@ export default function WhiteboardCanvas({ elements, tool, color, width, onAddEl
   const handleMouseDown = (event: MouseEvent<HTMLCanvasElement>) => {
     const point = getPoint(event);
 
-    if (tool === "text") {
-      const text = window.prompt("Текст для холста:");
+    if (tool === 'text') {
+      const text = window.prompt('Текст для холста:');
       if (text) {
-        onAddElement({ id: newElementId(), type: "text", color, width, x1: point.x, y1: point.y, text });
+        onAddElement({
+          id: newElementId(),
+          type: 'text',
+          color,
+          width,
+          x1: point.x,
+          y1: point.y,
+          text,
+        });
       }
       return;
     }
 
     isDrawing.current = true;
     previewElement.current =
-      tool === "freehand"
-        ? { id: newElementId(), type: "freehand", color, width, points: [point] }
-        : { id: newElementId(), type: tool, color, width, x1: point.x, y1: point.y, x2: point.x, y2: point.y };
+      tool === 'freehand'
+        ? { id: newElementId(), type: 'freehand', color, width, points: [point] }
+        : {
+            id: newElementId(),
+            type: tool,
+            color,
+            width,
+            x1: point.x,
+            y1: point.y,
+            x2: point.x,
+            y2: point.y,
+          };
   };
 
   const handleMouseMove = (event: MouseEvent<HTMLCanvasElement>) => {
@@ -79,13 +96,13 @@ export default function WhiteboardCanvas({ elements, tool, color, width, onAddEl
       return;
     }
 
-    const context = canvas.getContext("2d");
+    const context = canvas.getContext('2d');
     if (!context) {
       return;
     }
 
     const point = getPoint(event);
-    if (preview.type === "freehand") {
+    if (preview.type === 'freehand') {
       preview.points = [...(preview.points ?? []), point];
     } else {
       preview.x2 = point.x;

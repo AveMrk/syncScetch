@@ -1,17 +1,17 @@
-import { useEffect, useState } from "react";
-import type { FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 
-import { createRoom, listRooms } from "../services/api";
-import { setUserName } from "../services/session";
-import type { RoomListItem } from "../types";
-import "./HomePage.css";
+import { createRoom, listRooms } from '../services/api';
+import { setUserName } from '../services/session';
+import type { RoomListItem } from '../types';
+import './HomePage.css';
 
 export default function HomePage() {
   const navigate = useNavigate();
-  const [roomName, setRoomName] = useState("");
-  const [roomId, setRoomId] = useState("");
-  const [userName, setUserNameInput] = useState("");
+  const [roomName, setRoomName] = useState('');
+  const [roomId, setRoomId] = useState('');
+  const [userName, setUserNameInput] = useState('');
   const [creating, setCreating] = useState(false);
   const [rooms, setRooms] = useState<RoomListItem[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +37,7 @@ export default function HomePage() {
       const room = await createRoom(roomName);
       navigate(`/room/${room.room_id}`);
     } catch (createError) {
-      setError(createError instanceof Error ? createError.message : "Не удалось создать комнату");
+      setError(createError instanceof Error ? createError.message : 'Не удалось создать комнату');
     } finally {
       setCreating(false);
     }
@@ -47,12 +47,12 @@ export default function HomePage() {
     event.preventDefault();
     const trimmed = roomId.trim();
     if (!trimmed) {
-      setError("Введите ID комнаты или ссылку");
+      setError('Введите ID комнаты или ссылку');
       return;
     }
     rememberUserName();
     // принимаем и чистый ID, и полную ссылку вида http://localhost:5173/room/abc123
-    const id = trimmed.split("/").filter(Boolean).pop() ?? trimmed;
+    const id = trimmed.split('/').filter(Boolean).pop() ?? trimmed;
     navigate(`/room/${id}`);
   };
 
@@ -83,7 +83,7 @@ export default function HomePage() {
             />
           </label>
           <button className="button" type="submit" disabled={creating}>
-            {creating ? "Создаём..." : "Создать комнату"}
+            {creating ? 'Создаём...' : 'Создать комнату'}
           </button>
         </form>
 
@@ -126,7 +126,11 @@ export default function HomePage() {
                 <span>
                   {room.name} · участников: {room.users} · элементов: {room.elements}
                 </span>
-                <button className="home__room-button" type="button" onClick={() => navigate(`/room/${room.id}`)}>
+                <button
+                  className="home__room-button"
+                  type="button"
+                  onClick={() => navigate(`/room/${room.id}`)}
+                >
                   Открыть
                 </button>
               </li>

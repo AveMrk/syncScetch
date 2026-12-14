@@ -1,4 +1,4 @@
-export type ToolType = "freehand" | "line" | "rectangle" | "circle" | "text";
+export type ToolType = 'freehand' | 'line' | 'rectangle' | 'circle' | 'text';
 
 export interface Point {
   x: number;
@@ -44,10 +44,10 @@ export interface RoomListItem {
 
 /** Сообщения, которые сервер отправляет клиенту (и наоборот). */
 export type ServerMessage =
-  | { type: "init"; room: RoomSnapshot; you: Participant }
-  | { type: "draw"; element: DrawElement; from: string }
-  | { type: "clear"; from: string }
-  | { type: "join"; user: Participant | null; users: Participant[] }
-  | { type: "leave"; user_id: string; users: Participant[] }
-  | { type: "pong" }
-  | { type: "error"; message: string };
+  | { type: 'init'; room: RoomSnapshot; you: Participant }
+  | { type: 'draw'; element: DrawElement; from: string }
+  | { type: 'clear'; from: string }
+  | { type: 'join'; user: Participant | null; users: Participant[] }
+  | { type: 'leave'; user_id: string; users: Participant[] }
+  | { type: 'pong' }
+  | { type: 'error'; message: string };

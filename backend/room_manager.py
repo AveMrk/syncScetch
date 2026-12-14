@@ -67,7 +67,9 @@ class RoomManager:
             if room_id not in self.rooms:
                 return room_id
 
-    def create_room(self, name: Optional[str] = None, room_id: Optional[str] = None) -> Room:
+    def create_room(
+        self, name: Optional[str] = None, room_id: Optional[str] = None
+    ) -> Room:
         """Создаёт комнату. Если такой ID уже есть — возвращает существующую."""
         room_id = room_id or self.generate_room_id()
         if room_id in self.rooms:

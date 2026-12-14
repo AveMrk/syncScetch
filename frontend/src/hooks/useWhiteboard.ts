@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { getUserId, getUserName } from "../services/session";
-import { createWhiteboardSocket, sendClear, sendDraw } from "../services/whiteboardSocket";
-import type { DrawElement, Participant, ServerMessage } from "../types";
+import { getUserId, getUserName } from '../services/session';
+import { createWhiteboardSocket, sendClear, sendDraw } from '../services/whiteboardSocket';
+import type { DrawElement, Participant, ServerMessage } from '../types';
 
-export type ConnectionStatus = "connecting" | "online" | "offline";
+export type ConnectionStatus = 'connecting' | 'online' | 'offline';
 
 /**
  * Подключение к комнате и состояние доски.
@@ -14,7 +14,7 @@ export function useWhiteboard(roomId: string) {
   const socketRef = useRef<WebSocket | null>(null);
   const [elements, setElements] = useState<DrawElement[]>([]);
   const [participants, setParticipants] = useState<Participant[]>([]);
-  const [status, setStatus] = useState<ConnectionStatus>("connecting");
+  const [status, setStatus] = useState<ConnectionStatus>('connecting');
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -22,30 +22,32 @@ export function useWhiteboard(roomId: string) {
       return;
     }
 
-    setStatus("connecting");
+    setStatus('connecting');
     setElements([]);
     setParticipants([]);
     setError(null);
 
     const handleServerMessage = (message: ServerMessage) => {
       switch (message.type) {
-        case "init":
+        case 'init':
           setElements(message.room.elements ?? []);
           setParticipants(message.room.users ?? []);
           break;
-        case "draw":
+        case 'draw':
           setElements((previous) =>
-            previous.some((element) => element.id === message.element.id) ? previous : [...previous, message.element]
+            previous.some((element) => element.id === message.element.id)
+              ? previous
+              : [...previous, message.element],
           );
           break;
-        case "clear":
+        case 'clear':
           setElements([]);
           break;
-        case "join":
-        case "leave":
+        case 'join':
+        case 'leave':
           setParticipants(message.users ?? []);
           break;
-        case "error":
+        case 'error':
           setError(message.message);
           break;
         default:
@@ -58,9 +60,9 @@ export function useWhiteboard(roomId: string) {
       userId: getUserId(),
       userName: getUserName(),
       onMessage: handleServerMessage,
-      onOpen: () => setStatus("online"),
-      onClose: () => setStatus("offline"),
-      onError: () => setError("Не удалось подключиться к серверу"),
+      onOpen: () => setStatus('online'),
+      onClose: () => setStatus('offline'),
+      onError: () => setError('Не удалось подключиться к серверу'),
     });
     socketRef.current = socket;
 
