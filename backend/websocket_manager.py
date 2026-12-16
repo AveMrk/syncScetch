@@ -17,7 +17,7 @@ class ConnectionManager:
 
     def __init__(self, room_manager: RoomManager) -> None:
         self.room_manager = room_manager
-        self.MAX_MESSAGE_SIZE = 64 * 1024
+        self.max_message_size = 64 * 1024
         self.connections: Dict[str, Dict[str, WebSocket]] = {}
 
     def register(
@@ -72,7 +72,7 @@ class ConnectionManager:
         """Проверяет сообщение клиента и рассылает результат остальным."""
         try:
             message_size = len(raw_message.encode("utf-8"))
-            if message_size > self.MAX_MESSAGE_SIZE:
+            if message_size > self.max_message_size:
                 await self.send(
                     room_id,
                     user_id,

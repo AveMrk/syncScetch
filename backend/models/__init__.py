@@ -7,20 +7,12 @@ from typing import List, Optional
 
 from pydantic import BaseModel, Field
 
-from .figures import DrawingElement as DrawingElement, Point
+from figures import DrawingElement as DrawingElement
 
 
 def new_id() -> str:
     """Короткий идентификатор для комнаты или элемента рисунка."""
     return uuid.uuid4().hex[:10]
-
-
-class ToolType(str, Enum):
-    freehand = "freehand"
-    line = "line"
-    rectangle = "rectangle"
-    circle = "circle"
-    text = "text"
 
 
 class Participant(BaseModel):

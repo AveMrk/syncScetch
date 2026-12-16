@@ -23,12 +23,16 @@ class Point(BaseModel):
 
 
 class FreehandDrawing(DrawingBase):
+    """Модель для фигуры "свободное рисование"."""
+
     type: Literal["freehand"]
 
     points: list[Point] = Field(min_length=1, max_length=1000)
 
 
 class LineDrawing(DrawingBase):
+    """Модель для линии."""
+
     type: Literal["line"]
 
     x1: float = Field(ge=0, allow_inf_nan=False)
@@ -38,6 +42,8 @@ class LineDrawing(DrawingBase):
 
 
 class RectangleDrawing(DrawingBase):
+    """Модель для квадрата."""
+
     type: Literal["rectangle"]
 
     x1: float = Field(ge=0, allow_inf_nan=False)
@@ -50,6 +56,8 @@ class RectangleDrawing(DrawingBase):
 
 
 class CircleDrawing(DrawingBase):
+    """Модель для круга."""
+
     type: Literal["circle"]
 
     x1: float = Field(ge=0, allow_inf_nan=False)
@@ -60,6 +68,8 @@ class CircleDrawing(DrawingBase):
 
 
 class TextDrawing(DrawingBase):
+    """Модель для текста."""
+
     type: Literal["text"]
 
     x1: float = Field(ge=0, allow_inf_nan=False)
