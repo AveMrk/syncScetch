@@ -6,18 +6,10 @@ from typing import Dict, List, Optional
 
 from pydantic import TypeAdapter, ValidationError
 from fastapi import WebSocket
-from models import DrawingElement
+from models.messages import IncomingMessage
 from room_manager import RoomManager
 
-MAX_MESSAGE_SIZE = 64 * 1024
-
-allowed_types = {
-    "draw",
-    "clear",
-    "join",
-    "leave",
-    "ping",
-}
+message_adapter = TypeAdapter(IncomingMessage)
 
 
 class ConnectionManager:
@@ -25,6 +17,7 @@ class ConnectionManager:
 
     def __init__(self, room_manager: RoomManager) -> None:
         self.room_manager = room_manager
+        self.MAX_MESSAGE_SIZE = 64 * 1024
         self.connections: Dict[str, Dict[str, WebSocket]] = {}
 
     def register(
@@ -76,11 +69,7 @@ class ConnectionManager:
     async def handle_message(
         self, room_id: str, user_id: str, raw_message: str
     ) -> None:
-        """Разбирает сообщение клиента и рассылает результат остальным.
-
-        Валидация намеренно минимальная: проверяется только наличие поля type
-        и (для draw) наличие объекта element.
-        """
+        """Проверяет сообщение клиента и рассылает результат остальным."""
         try:
             message_size = len(raw_message.encode("utf-8"))
             if message_size > self.MAX_MESSAGE_SIZE:
@@ -100,23 +89,15 @@ class ConnectionManager:
             )
             return
 
-        if not isinstance(message, dict):
+        try:
+            message = message_adapter.validate_python(message)
+        except ValidationError:
             await self.send(
-                room_id, user_id, {"type": "error", "message": "Ожидался JSON-объект"}
+                room_id, user_id, {"type": "error", "message": "Некорректное сообщение"}
             )
             return
 
-        message_type = message.get("type")
-        if message_type not in allowed_types:
-            await self.send(
-                room_id,
-                user_id,
-                {
-                    "type": "error",
-                    "message": "Неизвестный тип сообщения",
-                },
-            )
-            return
+        message_type = message.type
         room = self.room_manager.get_or_create_room(room_id)
         if room is None:
             await self.send(
@@ -130,30 +111,7 @@ class ConnectionManager:
             return
 
         if message_type == "draw":
-
-            raw_element = message.get("element")
-            if not isinstance(raw_element, dict):
-                await self.send(
-                    room_id,
-                    user_id,
-                    {
-                        "type": "error",
-                        "message": "Отсутствует или некорректно поле element",
-                    },
-                )
-                return
-            try:
-                element = TypeAdapter(DrawingElement).validate_python(raw_element)
-            except ValidationError as error:
-                print("Ошибка валидации:", error.errors())
-                await self.send(
-                    room_id,
-                    user_id,
-                    {"type": "error", "message": "Некорректные данные элемента"},
-                )
-                return
-
-            element = element.model_dump()
+            element = message.element.model_dump()
 
             element.setdefault("id", uuid.uuid4().hex[:10])
             element["author_id"] = user_id
@@ -170,9 +128,9 @@ class ConnectionManager:
             )
         elif message_type == "join":
             participant = room.participants.get(user_id)
-            new_name = message.get("name")
+            new_name = message.name
             if participant is not None and new_name:
-                participant.name = str(new_name)
+                participant.name = new_name
             await self.broadcast(
                 room_id,
                 {
