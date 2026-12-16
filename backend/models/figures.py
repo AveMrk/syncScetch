@@ -6,6 +6,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class DrawingBase(BaseModel):
+    """Базовая модель фигуры"."""
+
     model_config = ConfigDict(extra="forbid", strict=True)
 
     id: str | None = None
@@ -16,6 +18,8 @@ class DrawingBase(BaseModel):
 
 
 class Point(BaseModel):
+    """Модель точки"."""
+
     model_config = ConfigDict(extra="forbid", strict=True)
 
     x: float = Field(ge=0, allow_inf_nan=False)

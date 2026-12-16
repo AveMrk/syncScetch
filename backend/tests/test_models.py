@@ -3,7 +3,7 @@
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
-from models import DrawingElement
+from backend.models.figures import DrawingElement
 
 adapter = TypeAdapter(DrawingElement)
 
@@ -15,16 +15,17 @@ def test_drawing_accepts_json_numbers(number):
     для параметров фигуры freehand.
 
     Сценарий:
-        - В payload передаются одинаковые числовые значения `number` в полях width, x и y.
-        - Вызывается adapter.validate_python, который должен успешно отработать без исключений.
-        - Проверяется, что все три значения (width, points[0].x, points[0].y) равны переданному `number`.
+    - В payload передаются одинаковые числовые значения `number` в полях width, x и y.
+    - Вызывается adapter.validate_python, который должен успешно отработать без исключений.
+    - Проверяется, что все три значения (width, points[0].x, points[0].y) равны
+    переданному `number`.
 
     Параметры:
-        number (int | float): числовое значение, допустимое для JSON (например, 10, 3.14, -5.0).
+    number (int | float): числовое значение, допустимое для JSON (например, 10, 3.14, -5.0).
 
     Ожидаемый результат:
-        - ValidationError не выбрасывается.
-        - element.width == element.points[0].x == element.points[0].y == number.
+    - ValidationError не выбрасывается.
+    - element.width == element.points[0].x == element.points[0].y == number.
     """
     element = adapter.validate_python(
         {
@@ -78,18 +79,19 @@ def test_freehand_rejects_non_numeric_coordinates(axis, value):
     Проверяет, что валидатор отклоняет не числовые значения в координатах точек для freehand.
 
     Сценарий:
-        - Создаётся базовая точка {"x": 0, "y": 1.5}.
-        - В координату, указанную через `axis` ("x" или "y"), подставляется не числовое значение `value`.
-        - Точка помещается в список points внутри payload типа "freehand".
-        - Ожидается ValidationError, где первая ошибка локализована как
-          ("freehand", "points", 0, axis).
+    - Создаётся базовая точка {"x": 0, "y": 1.5}.
+    - В координату, указанную через `axis` ("x" или "y"), подставляется не
+    числовое значение `value`.
+    - Точка помещается в список points внутри payload типа "freehand".
+    - Ожидается ValidationError, где первая ошибка локализована как
+        ("freehand", "points", 0, axis).
 
     Параметры:
-        axis (str): ось координаты для проверки ("x" или "y").
-        value: не числовое значение, которое должно вызвать ошибку валидации.
+    axis (str): ось координаты для проверки ("x" или "y").
+    value: не числовое значение, которое должно вызвать ошибку валидации.
 
     Ожидаемый результат:
-        ValidationError с ошибкой, локализованной как ("freehand", "points", 0, axis).
+    ValidationError с ошибкой, локализованной как ("freehand", "points", 0, axis).
     """
     point = {"x": 0, "y": 1.5}
     point[axis] = value

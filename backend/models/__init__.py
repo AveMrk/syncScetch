@@ -2,12 +2,9 @@
 
 import time
 import uuid
-from enum import Enum
-from typing import List, Optional
+from typing import Optional
 
 from pydantic import BaseModel, Field
-
-from figures import DrawingElement as DrawingElement
 
 
 def new_id() -> str:
@@ -34,5 +31,7 @@ class RoomListItem(BaseModel):
 
 
 class CreateRoomRequest(BaseModel):
+    """Информация о комнате."""
+
     name: Optional[str] = None
     room_id: Optional[str] = None
