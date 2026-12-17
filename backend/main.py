@@ -10,10 +10,12 @@ from typing import Optional
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import ValidationError
 
-from models import CreateRoomRequest, RoomListItem
-from room_manager import RoomManager
-from websocket_manager import ConnectionManager
+from .models import CreateRoomRequest, RoomListItem
+from .models.messages import JoinMessage
+from .room_manager import RoomManager
+from .websocket_manager import ConnectionManager
 
 app = FastAPI(title="Whiteboard MVP", version="0.1.0")
 
@@ -89,14 +91,16 @@ async def whiteboard_websocket(websocket: WebSocket, room_id: str) -> None:
     try:
         join_raw = await websocket.receive_text()
         try:
-            join_data = json.loads(join_raw)
-        except json.JSONDecodeError:
-            join_data = {}
-        if not isinstance(join_data, dict):
-            join_data = {}
+            join_data = JoinMessage.model_validate_json(join_raw)
+        except ValidationError:
+            await websocket.send_json(
+                {"type": "error", "message": "Ожидалось сообщение join"}
+            )
+            await websocket.close(code=1008)
+            return
 
-        user_id = str(join_data.get("user_id") or uuid.uuid4().hex[:8])
-        name = str(join_data.get("name") or f"Гость-{user_id[:4]}")
+        user_id = join_data.user_id or uuid.uuid4().hex[:8]
+        name = join_data.name or f"Гость-{user_id[:4]}"
         participant = manager.register(room_id, user_id, name, websocket)
 
         # Новому участнику сразу отдаём текущее состояние доски.

@@ -7,7 +7,7 @@
 import time
 from typing import Dict, List, Optional
 
-from models import Participant, new_id
+from .models import Participant, new_id
 
 USER_COLORS = ["#e11d48", "#2563eb", "#16a34a", "#d97706", "#7c3aed", "#0891b2"]
 
@@ -23,13 +23,16 @@ class Room:
         self.participants: Dict[str, Participant] = {}
 
     def add_element(self, element: dict) -> dict:
+        """Добавляет элемент."""
         self.elements.append(element)
         return element
 
     def clear(self) -> None:
+        """Очищает холст."""
         self.elements = []
 
     def add_participant(self, user_id: str, name: str) -> Participant:
+        """Добавляет участника."""
         participant = Participant(
             user_id=user_id,
             name=name,
@@ -39,9 +42,11 @@ class Room:
         return participant
 
     def remove_participant(self, user_id: str) -> None:
+        """Удаляет участника."""
         self.participants.pop(user_id, None)
 
     def participants_list(self) -> List[dict]:
+        """Возвращает участников."""
         return [participant.model_dump() for participant in self.participants.values()]
 
     def snapshot(self) -> dict:
@@ -62,6 +67,7 @@ class RoomManager:
         self.rooms: Dict[str, Room] = {}
 
     def generate_room_id(self) -> str:
+        """Создает id комнаты."""
         while True:
             room_id = new_id()
             if room_id not in self.rooms:
@@ -79,6 +85,7 @@ class RoomManager:
         return room
 
     def get_room(self, room_id: str) -> Optional[Room]:
+        """Возвращает комнату."""
         return self.rooms.get(room_id)
 
     def get_or_create_room(self, room_id: str, name: Optional[str] = None) -> Room:
@@ -86,7 +93,9 @@ class RoomManager:
         return self.get_room(room_id) or self.create_room(name, room_id)
 
     def list_rooms(self) -> List[Room]:
+        """Возвращает список комнат."""
         return list(self.rooms.values())
 
     def delete_room(self, room_id: str) -> bool:
+        """Удаляет комнату."""
         return self.rooms.pop(room_id, None) is not None

@@ -31,17 +31,21 @@ def normalize_path(value: str, root: Path) -> str:
     except ValueError:
         return path.as_posix()
 
+
 def pylint_findings(path: Path, root: Path):
     findings = []
 
     for item in load_json(path):
-        findings.append((
-            normalize_path(item.get("path", ""), root),
-            item.get("message-id") or item.get("symbol", ""),
-            item.get("message", "").strip(),
-        ))
+        findings.append(
+            (
+                normalize_path(item.get("path", ""), root),
+                item.get("message-id") or item.get("symbol", ""),
+                item.get("message", "").strip(),
+            )
+        )
 
     return Counter(findings)
+
 
 def eslint_findings(path: Path, root: Path):
     findings = []
@@ -60,13 +64,16 @@ def eslint_findings(path: Path, root: Path):
                 or message.get("message", "").splitlines()[0].strip()
             )
 
-            findings.append((
-                file_path,
-                rule,
-                message_id,
-            ))
+            findings.append(
+                (
+                    file_path,
+                    rule,
+                    message_id,
+                )
+            )
 
     return Counter(findings)
+
 
 def compare(name, baseline, current):
     added = current - baseline
@@ -95,28 +102,17 @@ def main():
     checks = [
         (
             "Pylint",
-            pylint_findings(
-                args.baseline / "pylint.json", baseline_root
-            ),
-            pylint_findings(
-                args.current / "pylint.json", current_root
-            ),
+            pylint_findings(args.baseline / "pylint.json", baseline_root),
+            pylint_findings(args.current / "pylint.json", current_root),
         ),
         (
             "ESLint",
-            eslint_findings(
-                args.baseline / "eslint.json", baseline_root
-            ),
-            eslint_findings(
-                args.current / "eslint.json", current_root
-            ),
+            eslint_findings(args.baseline / "eslint.json", baseline_root),
+            eslint_findings(args.current / "eslint.json", current_root),
         ),
     ]
 
-    results = [
-        compare(name, baseline, current)
-        for name, baseline, current in checks
-    ]
+    results = [compare(name, baseline, current) for name, baseline, current in checks]
 
     if not all(results):
         sys.exit(1)

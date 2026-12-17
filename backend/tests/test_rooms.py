@@ -2,12 +2,13 @@
 
 from fastapi.testclient import TestClient
 
-from main import app
+from backend.main import app
 
 client = TestClient(app)
 
 
 def test_health_returns_ok():
+    """Проверяет, что /health возвращает статус ok."""
     response = client.get("/health")
 
     assert response.status_code == 200
@@ -15,6 +16,7 @@ def test_health_returns_ok():
 
 
 def test_create_room_returns_id_and_name():
+    """Проверяет идентификатор, имя и ссылку на созданную комнату."""
     response = client.post("/api/rooms", json={"name": "Доска для теста"})
 
     assert response.status_code == 200
@@ -25,6 +27,7 @@ def test_create_room_returns_id_and_name():
 
 
 def test_get_room_returns_empty_snapshot():
+    """Проверяет, что в новой комнате нет элементов и пользователей."""
     room_id = client.post("/api/rooms", json={}).json()["room_id"]
 
     response = client.get(f"/api/rooms/{room_id}")
@@ -35,12 +38,14 @@ def test_get_room_returns_empty_snapshot():
 
 
 def test_get_unknown_room_returns_404():
+    """Проверяет, что запрос несуществующей комнаты возвращает код 404."""
     response = client.get("/api/rooms/unknown-room")
 
     assert response.status_code == 404
 
 
 def test_list_rooms_returns_created_rooms():
+    """Проверяет, что список содержит только две созданные комнаты."""
     client.post("/api/rooms", json={"name": "Первая"})
     client.post("/api/rooms", json={"name": "Вторая"})
 
