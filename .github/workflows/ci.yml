@@ -9,6 +9,16 @@ permissions:
   contents: read
 
 jobs:
+  backend-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check backend startup in Docker
+        run: |
+          trap 'docker compose logs backend; docker compose down' EXIT
+          docker compose up --build -d backend
+          curl --fail --retry 15 --retry-all-errors --retry-delay 1 --max-time 3 http://127.0.0.1:8000/health
+
   quality:
     name: Backend and frontend checks
     runs-on: ubuntu-latest
