@@ -13,7 +13,7 @@ from backend.websocket_manager import ConnectionManager
 client = TestClient(app)
 
 
-class FakeWebSocket: # pylint: disable=too-few-public-methods
+class FakeWebSocket:  # pylint: disable=too-few-public-methods
     """Заглушка WebSocket: складывает отправленные сообщения в список."""
 
     def __init__(self) -> None:

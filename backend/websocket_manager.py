@@ -15,6 +15,8 @@ from .room_manager import RoomManager
 message_adapter = TypeAdapter(IncomingMessage)
 
 logger = logging.getLogger(__name__)
+
+
 class ConnectionManager:
     """Хранит активные соединения: room_id -> {user_id: WebSocket}."""
 
@@ -36,7 +38,7 @@ class ConnectionManager:
             websocket: экземпляр WebSocket-соединения для пользователя.
 
         Возвращает:
-            dict: сериализованное представление участника 
+            dict: сериализованное представление участника
             (результат participant.model_dump()).
         """
         room = self.room_manager.get_or_create_room(room_id)
