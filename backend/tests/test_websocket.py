@@ -13,13 +13,29 @@ from backend.websocket_manager import ConnectionManager
 client = TestClient(app)
 
 
+def draw_message(shape: str) -> dict:
+    """Сообщение для фигур, заданных двумя точками."""
+    return {
+        "type": "draw",
+        "element": {
+            "type": shape,
+            "color": "#111827",
+            "width": 2,
+            "x1": 1,
+            "y1": 1,
+            "x2": 10,
+            "y2": 10,
+        },
+    }
+
+
 class FakeWebSocket:  # pylint: disable=too-few-public-methods
     """Заглушка WebSocket: складывает отправленные сообщения в список."""
 
     def __init__(self) -> None:
         self.messages = []
 
-    def send_text(self, text: str) -> None:
+    async def send_text(self, text: str) -> None:
         """Отправляет текстовое сообщение"""
         self.messages.append(json.loads(text))
 
@@ -52,12 +68,7 @@ async def test_draw_is_broadcast_to_other_clients(manager: ConnectionManager):
     await manager.handle_message(
         "room-1",
         "u1",
-        json.dumps(
-            {
-                "type": "draw",
-                "element": {"type": "line", "x1": 1, "y1": 1, "x2": 10, "y2": 10},
-            }
-        ),
+        json.dumps(draw_message("line")),
     )
 
     # автору событие не возвращается — он уже добавил элемент локально
@@ -79,9 +90,8 @@ async def test_clear_resets_room_and_notifies_others(manager: ConnectionManager)
     manager.register("room-2", "u1", "Алиса", first)
     manager.register("room-2", "u2", "Боб", second)
 
-    await manager.handle_message(
-        "room-2", "u1", json.dumps({"type": "draw", "element": {"type": "circle"}})
-    )
+    await manager.handle_message("room-2", "u1", json.dumps(draw_message("circle")))
+    assert second.messages[-1]["type"] == "draw"
     await manager.handle_message("room-2", "u1", json.dumps({"type": "clear"}))
 
     room = manager.room_manager.get_room("room-2")
@@ -113,12 +123,7 @@ def test_join_returns_current_board_state():
         assert init["room"]["elements"] == []
         assert init["you"]["name"] == "Алиса"
 
-        websocket.send_json(
-            {
-                "type": "draw",
-                "element": {"type": "rectangle", "x1": 0, "y1": 0, "x2": 20, "y2": 20},
-            }
-        )
+        websocket.send_json(draw_message("rectangle"))
         assert len(wait_for_elements("test-room", 1)) == 1
 
     with client.websocket_connect("/ws/test-room") as second:

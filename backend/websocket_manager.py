@@ -158,7 +158,8 @@ class ConnectionManager:
         if message_type == "draw":
             element = message.element.model_dump()
 
-            element.setdefault("id", uuid.uuid4().hex[:10])
+            if not element["id"]:
+                element["id"] = uuid.uuid4().hex[:10]
             element["author_id"] = user_id
             room.add_element(element)
             await self.broadcast(
