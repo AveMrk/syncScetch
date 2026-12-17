@@ -11,17 +11,20 @@ adapter = TypeAdapter(DrawingElement)
 @pytest.mark.parametrize("number", [2, 2.5])
 def test_drawing_accepts_json_numbers(number):
     """
-    Проверяет, что валидатор корректно принимает числовые значения из JSON (в том числе float)
+    Проверяет, что валидатор корректно принимает числовые
+    значения из JSON (в том числе float)
     для параметров фигуры freehand.
 
     Сценарий:
-    - В payload передаются одинаковые числовые значения `number` в полях width, x и y.
-    - Вызывается adapter.validate_python, который должен успешно отработать без исключений.
+    - В payload передаются одинаковые числовые значения `number`
+    в полях width, x и y.
+    - Вызывается adapter.validate_python, который должен успешно
+    отработать без исключений.
     - Проверяется, что все три значения (width, points[0].x, points[0].y) равны
     переданному `number`.
-
     Параметры:
-    number (int | float): числовое значение, допустимое для JSON (например, 10, 3.14, -5.0).
+    number (int | float): числовое значение, допустимое для JSON
+    (например, 10, 3.14, -5.0).
 
     Ожидаемый результат:
     - ValidationError не выбрасывается.
@@ -76,7 +79,8 @@ def test_drawing_rejects_non_numeric_fields(field, value):
 @pytest.mark.parametrize("axis", ["x", "y"])
 def test_freehand_rejects_non_numeric_coordinates(axis, value):
     """
-    Проверяет, что валидатор отклоняет не числовые значения в координатах точек для freehand.
+    Проверяет, что валидатор отклоняет не числовые значения
+    в координатах точек для freehand.
 
     Сценарий:
     - Создаётся базовая точка {"x": 0, "y": 1.5}.
