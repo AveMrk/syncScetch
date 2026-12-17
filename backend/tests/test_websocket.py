@@ -6,25 +6,26 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from main import app
-from room_manager import RoomManager
-from websocket_manager import ConnectionManager
+from backend.main import app
+from backend.room_manager import RoomManager
+from backend.websocket_manager import ConnectionManager
 
 client = TestClient(app)
 
 
-class FakeWebSocket:
+class FakeWebSocket: # pylint: disable=too-few-public-methods
     """Заглушка WebSocket: складывает отправленные сообщения в список."""
 
     def __init__(self) -> None:
         self.messages = []
 
-    async def send_text(self, text: str) -> None:
+    def send_text(self, text: str) -> None:
+        """Отправляет текстовое сообщение"""
         self.messages.append(json.loads(text))
 
 
-@pytest.fixture
-def manager() -> ConnectionManager:
+@pytest.fixture(name="manager")
+def fixture_manager() -> ConnectionManager:
     """Отдельный менеджер соединений, чтобы тесты не зависели друг от друга."""
     return ConnectionManager(RoomManager())
 
@@ -43,6 +44,7 @@ def wait_for_elements(room_id: str, expected: int, timeout: float = 2.5) -> list
 
 @pytest.mark.anyio
 async def test_draw_is_broadcast_to_other_clients(manager: ConnectionManager):
+    """Проверяет, что событие draw рассылается всем участникам, кроме автора."""
     first, second = FakeWebSocket(), FakeWebSocket()
     manager.register("room-1", "u1", "Алиса", first)
     manager.register("room-1", "u2", "Боб", second)
@@ -59,7 +61,7 @@ async def test_draw_is_broadcast_to_other_clients(manager: ConnectionManager):
     )
 
     # автору событие не возвращается — он уже добавил элемент локально
-    assert first.messages == []
+    assert not first.messages
     assert second.messages[0]["type"] == "draw"
     assert second.messages[0]["element"]["type"] == "line"
 
@@ -72,6 +74,7 @@ async def test_draw_is_broadcast_to_other_clients(manager: ConnectionManager):
 
 @pytest.mark.anyio
 async def test_clear_resets_room_and_notifies_others(manager: ConnectionManager):
+    """Проверяет, что команда clear очищает комнату и рассылает событие участникам."""
     first, second = FakeWebSocket(), FakeWebSocket()
     manager.register("room-2", "u1", "Алиса", first)
     manager.register("room-2", "u2", "Боб", second)
@@ -89,6 +92,7 @@ async def test_clear_resets_room_and_notifies_others(manager: ConnectionManager)
 
 @pytest.mark.anyio
 async def test_broken_and_unknown_messages_return_error(manager: ConnectionManager):
+    """Проверяет, что некорректные и неизвестные сообщения приводят к ошибке."""
     websocket = FakeWebSocket()
     manager.register("room-3", "u1", "Алиса", websocket)
 

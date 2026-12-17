@@ -12,10 +12,10 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import ValidationError
 
-from models import CreateRoomRequest, RoomListItem
-from models.messages import JoinMessage
-from room_manager import RoomManager
-from websocket_manager import ConnectionManager
+from .models import CreateRoomRequest, RoomListItem
+from .models.messages import JoinMessage
+from .room_manager import RoomManager
+from .websocket_manager import ConnectionManager
 
 app = FastAPI(title="Whiteboard MVP", version="0.1.0")
 

@@ -2,7 +2,7 @@
 
 import pytest
 
-from main import manager, room_manager
+from backend.main import manager, room_manager
 
 
 @pytest.fixture
