@@ -77,7 +77,7 @@ cd backend
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
+uvicorn backend.main:app --app-dir .. --reload --port 8000
 ```
 
 Проверка работоспособности: <http://localhost:8000/health> → `{"status": "ok", "rooms": 0, "connections": 0}`

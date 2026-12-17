@@ -1,7 +1,7 @@
 """Точка входа backend: HTTP API и WebSocket для совместного рисования.
 
 Запуск:
-    uvicorn main:app --reload --port 8000
+    uvicorn backend.main:app --app-dir .. --reload --port 8000
 """
 
 import json
@@ -12,10 +12,10 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import ValidationError
 
-from .models import CreateRoomRequest, RoomListItem
-from .models.messages import JoinMessage
-from .room_manager import RoomManager
-from .websocket_manager import ConnectionManager
+from backend.models import CreateRoomRequest, RoomListItem
+from backend.models.messages import JoinMessage
+from backend.room_manager import RoomManager
+from backend.websocket_manager import ConnectionManager
 
 app = FastAPI(title="Whiteboard MVP", version="0.1.0")
 
