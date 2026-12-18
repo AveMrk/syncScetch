@@ -109,3 +109,65 @@ def test_freehand_rejects_non_numeric_coordinates(axis, value):
             }
         )
     assert exc.value.errors()[0]["loc"] == ("freehand", "points", 0, axis)
+
+
+@pytest.mark.parametrize("width", [0, -0.1, 50.1, float("inf"), float("nan")])
+def test_drawing_rejects_width_outside_supported_range(width):
+    """Толщина линии должна быть конечной и лежать в допустимом диапазоне."""
+    with pytest.raises(ValidationError):
+        adapter.validate_python(
+            {
+                "type": "line",
+                "color": "#111827",
+                "width": width,
+                "x1": 0,
+                "y1": 0,
+                "x2": 1,
+                "y2": 1,
+            }
+        )
+
+
+@pytest.mark.parametrize("text", ["", "x" * 501])
+def test_text_rejects_empty_or_oversized_content(text):
+    """Текстовый элемент ограничен схемой по длине от 1 до 500 символов."""
+    with pytest.raises(ValidationError):
+        adapter.validate_python(
+            {
+                "type": "text",
+                "color": "#111827",
+                "width": 2,
+                "x1": 0,
+                "y1": 0,
+                "text": text,
+            }
+        )
+
+
+def test_text_accepts_maximum_supported_content_length():
+    """Граница максимальной длины текста включительна."""
+    element = adapter.validate_python(
+        {
+            "type": "text",
+            "color": "#111827",
+            "width": 2,
+            "x1": 0,
+            "y1": 0,
+            "text": "x" * 500,
+        }
+    )
+    assert len(element.text) == 500
+
+
+@pytest.mark.parametrize("point_count", [0, 1001])
+def test_freehand_rejects_point_count_outside_supported_range(point_count):
+    """Свободный рисунок должен содержать от 1 до 1000 точек."""
+    with pytest.raises(ValidationError):
+        adapter.validate_python(
+            {
+                "type": "freehand",
+                "color": "#111827",
+                "width": 2,
+                "points": [{"x": 0, "y": 0}] * point_count,
+            }
+        )

@@ -6,7 +6,7 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.main import app
+from backend.main import app, manager as connection_manager
 from backend.room_manager import RoomManager
 from backend.websocket_manager import ConnectionManager
 
@@ -38,6 +38,15 @@ class FakeWebSocket:  # pylint: disable=too-few-public-methods
     async def send_text(self, text: str) -> None:
         """Отправляет текстовое сообщение"""
         self.messages.append(json.loads(text))
+
+
+class FailingWebSocket:  # pylint: disable=too-few-public-methods
+    """Заглушка соединения, которое больше не принимает отправку."""
+
+    async def send_text(self, text: str) -> None:
+        """Имитирует ошибку транспорта при отправке."""
+        del text
+        raise RuntimeError("connection is closed")
 
 
 @pytest.fixture(name="manager")
@@ -113,6 +122,85 @@ async def test_broken_and_unknown_messages_return_error(manager: ConnectionManag
     assert websocket.messages[1]["type"] == "error"
 
 
+def test_registering_same_user_replaces_connection_without_duplicate_user(
+    manager: ConnectionManager,
+):
+    """Повторная регистрация того же ID сохраняет единственного участника."""
+    first, replacement = FakeWebSocket(), FakeWebSocket()
+
+    manager.register("room", "u1", "Старое имя", first)
+    participant = manager.register("room", "u1", "Новое имя", replacement)
+
+    assert manager.connections["room"]["u1"] is replacement
+    assert manager.users("room") == [participant]
+    assert participant["name"] == "Новое имя"
+
+
+@pytest.mark.anyio
+async def test_broadcast_continues_after_one_connection_fails(
+    manager: ConnectionManager,
+):
+    """Сбой одного получателя не мешает рассылке остальным."""
+    manager.register("room", "broken", "Отключён", FailingWebSocket())
+    healthy = FakeWebSocket()
+    manager.register("room", "healthy", "На связи", healthy)
+
+    sent = await manager.broadcast("room", {"type": "notice"})
+
+    assert sent == 1
+    assert healthy.messages == [{"type": "notice"}]
+
+
+@pytest.mark.anyio
+async def test_broadcast_counts_only_successful_recipients(
+    manager: ConnectionManager,
+):
+    """Число доставок не включает исключённого автора и сбойные соединения."""
+    manager.register("room", "author", "Автор", FakeWebSocket())
+    manager.register("room", "broken", "Отключён", FailingWebSocket())
+
+    sent = await manager.broadcast("room", {"type": "notice"}, "author")
+
+    assert sent == 0
+
+
+@pytest.mark.anyio
+async def test_message_size_limit_accepts_exact_limit_and_rejects_next_byte(
+    manager: ConnectionManager,
+):
+    """Размер сообщения измеряется в UTF-8 байтах; превышение не меняет доску."""
+    websocket = FakeWebSocket()
+    manager.register("room", "u1", "Алиса", websocket)
+    valid_message = json.dumps(draw_message("line"), separators=(",", ":"))
+    exact_limit = valid_message + " " * (manager.max_message_size - len(valid_message))
+
+    await manager.handle_message("room", "u1", exact_limit)
+    await manager.handle_message("room", "u1", exact_limit + " ")
+
+    room = manager.room_manager.get_room("room")
+    assert room is not None
+    assert len(room.elements) == 1
+    assert websocket.messages[-1] == {
+        "type": "error",
+        "message": "Сообщение слишком большое",
+    }
+
+
+@pytest.mark.anyio
+async def test_message_size_limit_counts_utf8_bytes(manager: ConnectionManager):
+    """Многобайтный текст учитывается в лимите именно по длине UTF-8."""
+    websocket = FakeWebSocket()
+    manager.register("room", "u1", "Алиса", websocket)
+    unicode_message = json.dumps(
+        {"type": "ping", "padding": "я" * (manager.max_message_size // 2)},
+        ensure_ascii=False,
+    )
+
+    await manager.handle_message("room", "u1", unicode_message)
+
+    assert websocket.messages[-1]["message"] == "Сообщение слишком большое"
+
+
 def test_join_returns_current_board_state():
     """Новый участник получает init с уже нарисованными элементами."""
     with client.websocket_connect("/ws/test-room") as websocket:
@@ -133,3 +221,17 @@ def test_join_returns_current_board_state():
         assert init["type"] == "init"
         assert len(init["room"]["elements"]) == 1
         assert [user["name"] for user in init["room"]["users"]] == ["Боб"]
+
+
+def test_disconnect_removes_participant_but_keeps_room_and_drawing():
+    """Отключение очищает presence, сохраняя комнату и её рисунок."""
+    with client.websocket_connect("/ws/lifecycle") as websocket:
+        websocket.send_json({"type": "join", "user_id": "u1", "name": "Алиса"})
+        assert websocket.receive_json()["type"] == "init"
+        websocket.send_json(draw_message("line"))
+        assert len(wait_for_elements("lifecycle", 1)) == 1
+
+    room = client.get("/api/rooms/lifecycle").json()
+    assert room["elements"]
+    assert room["users"] == []
+    assert "lifecycle" not in connection_manager.connections
