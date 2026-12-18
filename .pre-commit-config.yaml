@@ -1,0 +1,16 @@
+repos:
+  - repo: local
+    hooks:
+      - id: black
+        name: Format Python with Black
+        entry: python -m black --config backend/pyproject.toml
+        language: system
+        types: [python]
+        files: ^backend/
+
+      - id: prettier
+        name: Format frontend with Prettier
+        entry: npm --prefix frontend exec -- prettier --write
+        language: system
+        types_or: [javascript, jsx, ts, tsx, json, css, html]
+        files: ^frontend/
