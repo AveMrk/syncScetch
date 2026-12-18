@@ -46,9 +46,15 @@ export function createWhiteboardSocket(options: WhiteboardSocketOptions): WebSoc
 }
 
 export function sendDraw(socket: WebSocket, element: DrawElement): void {
-  socket.send(JSON.stringify({ type: 'draw', element }));
+  sendIfOpen(socket, { type: 'draw', element });
 }
 
 export function sendClear(socket: WebSocket): void {
-  socket.send(JSON.stringify({ type: 'clear' }));
+  sendIfOpen(socket, { type: 'clear' });
+}
+
+function sendIfOpen(socket: WebSocket, message: object): void {
+  if (socket.readyState === WebSocket.OPEN) {
+    socket.send(JSON.stringify(message));
+  }
 }
