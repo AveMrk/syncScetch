@@ -2,17 +2,13 @@
 
 import json
 import logging
-import uuid
 from typing import Dict, List, Optional
 
 from fastapi import WebSocket
-from pydantic import TypeAdapter, ValidationError
 from websockets.exceptions import ConnectionClosed
 
-from .models.messages import IncomingMessage
+from .message_handler import MessageHandler
 from .room_manager import RoomManager
-
-message_adapter = TypeAdapter(IncomingMessage)
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +20,7 @@ class ConnectionManager:
         self.room_manager = room_manager
         self.max_message_size = 64 * 1024
         self.connections: Dict[str, Dict[str, WebSocket]] = {}
+        self.message_handler = MessageHandler(self, room_manager, self.max_message_size)
 
     def register(
         self, room_id: str, user_id: str, name: str, websocket: WebSocket
@@ -114,92 +111,5 @@ class ConnectionManager:
     async def handle_message(
         self, room_id: str, user_id: str, raw_message: str
     ) -> None:
-        """Проверяет сообщение клиента и рассылает результат остальным."""
-        try:
-            message_size = len(raw_message.encode("utf-8"))
-            if message_size > self.max_message_size:
-                await self.send(
-                    room_id,
-                    user_id,
-                    {
-                        "type": "error",
-                        "message": "Сообщение слишком большое",
-                    },
-                )
-                return
-            message = json.loads(raw_message)
-        except (json.JSONDecodeError, TypeError):
-            await self.send(
-                room_id, user_id, {"type": "error", "message": "Некорректный JSON"}
-            )
-            return
-
-        try:
-            message = message_adapter.validate_python(message)
-        except ValidationError:
-            await self.send(
-                room_id, user_id, {"type": "error", "message": "Некорректное сообщение"}
-            )
-            return
-
-        message_type = message.type
-        room = self.room_manager.get_or_create_room(room_id)
-        if room is None:
-            await self.send(
-                room_id,
-                user_id,
-                {
-                    "type": "error",
-                    "message": "Комната не найдена",
-                },
-            )
-            return
-
-        if message_type == "draw":
-            element = message.element.model_dump()
-
-            if not element["id"]:
-                element["id"] = uuid.uuid4().hex[:10]
-            element["author_id"] = user_id
-            room.add_element(element)
-            await self.broadcast(
-                room_id,
-                {"type": "draw", "element": element, "from": user_id},
-                exclude_user_id=user_id,
-            )
-        elif message_type == "clear":
-            room.clear()
-            await self.broadcast(
-                room_id, {"type": "clear", "from": user_id}, exclude_user_id=user_id
-            )
-        elif message_type == "join":
-            participant = room.participants.get(user_id)
-            new_name = message.name
-            if participant is not None and new_name:
-                participant.name = new_name
-            await self.broadcast(
-                room_id,
-                {
-                    "type": "join",
-                    "user": participant.model_dump() if participant else None,
-                    "users": self.users(room_id),
-                },
-                exclude_user_id=user_id,
-            )
-        elif message_type == "leave":
-            await self.broadcast(
-                room_id,
-                {"type": "leave", "user_id": user_id, "users": self.users(room_id)},
-                exclude_user_id=user_id,
-            )
-        elif message_type == "ping":
-            await self.send(room_id, user_id, {"type": "pong"})
-        else:
-            await self.send(
-                room_id,
-                user_id,
-                {
-                    "type": "error",
-                    "message": f"Неизвестный тип сообщения: {message_type}",
-                },
-            )
+        """Совместимый публичный вход для обработки клиентского сообщения."""
+        await self.message_handler.handle(room_id, user_id, raw_message)

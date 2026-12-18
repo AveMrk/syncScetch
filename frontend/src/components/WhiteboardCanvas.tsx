@@ -26,9 +26,9 @@ export default function WhiteboardCanvas({ elements, tool, color, width, onAddEl
   const isDrawing = useRef(false);
   const previewElement = useRef<DrawElement | null>(null);
   const elementsRef = useRef(elements);
-  elementsRef.current = elements;
 
   useEffect(() => {
+    elementsRef.current = elements;
     renderAll(canvasRef.current, elements);
   }, [elements]);
 

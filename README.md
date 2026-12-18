@@ -119,6 +119,19 @@ cd frontend && npm run test           # frontend (vitest)
 
 Тестов немного и покрытие низкое — расширение тестов запланировано на следующих этапах проекта.
 
+## Pre-commit
+
+Перед коммитом автоматически форматируются изменённые Python-файлы backend через Black и файлы frontend через Prettier.
+Установите зависимости проекта, затем установите Git hook:
+
+```bash
+cd backend && pip install -r requirements-dev.txt
+cd ../frontend && npm install
+cd .. && pre-commit install
+```
+
+Запустить проверки вручную для всех подходящих файлов можно командой `pre-commit run --all-files`.
+
 ## Как проверить WebSocket вручную
 
 1. Запустите backend и frontend.
