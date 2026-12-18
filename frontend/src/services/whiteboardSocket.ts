@@ -1,4 +1,5 @@
 import type { DrawElement, ServerMessage } from '../types';
+import { parseServerMessage } from './whiteboardProtocol';
 
 const DEFAULT_WS_URL = 'ws://localhost:8000';
 
@@ -33,11 +34,9 @@ export function createWhiteboardSocket(options: WhiteboardSocketOptions): WebSoc
   };
 
   socket.onmessage = (event: MessageEvent<string>) => {
-    try {
-      options.onMessage(JSON.parse(String(event.data)) as ServerMessage);
-    } catch (parseError) {
-      console.error('Не удалось разобрать сообщение сервера', parseError);
-    }
+    const message = parseServerMessage(String(event.data));
+    if (message) options.onMessage(message);
+    else console.error('Не удалось разобрать сообщение сервера');
   };
 
   socket.onclose = () => options.onClose?.();

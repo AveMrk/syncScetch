@@ -1,68 +1,37 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 
 import { getUserId, getUserName } from '../services/session';
 import { createWhiteboardSocket, sendClear, sendDraw } from '../services/whiteboardSocket';
-import type { DrawElement, Participant, ServerMessage } from '../types';
+import { initialWhiteboardState, whiteboardReducer } from '../services/whiteboardProtocol';
+import type { DrawElement, ServerMessage } from '../types';
 
 export type ConnectionStatus = 'connecting' | 'online' | 'offline';
 
-/**
- * Подключение к комнате и состояние доски.
- * Хук совмещает транспорт, состояние и разбор протокола — для MVP это осознанное упрощение.
- */
+/** Подключение к комнате и действия пользователя на доске. */
 export function useWhiteboard(roomId: string) {
   const socketRef = useRef<WebSocket | null>(null);
-  const [elements, setElements] = useState<DrawElement[]>([]);
-  const [participants, setParticipants] = useState<Participant[]>([]);
-  const [status, setStatus] = useState<ConnectionStatus>('connecting');
-  const [error, setError] = useState<string | null>(null);
+  const [board, dispatch] = useReducer(whiteboardReducer, initialWhiteboardState);
+  const [connection, setConnection] = useState({
+    roomId,
+    status: 'connecting' as ConnectionStatus,
+  });
+  const status = connection.roomId === roomId ? connection.status : 'connecting';
 
   useEffect(() => {
     if (!roomId) {
       return;
     }
 
-    setStatus('connecting');
-    setElements([]);
-    setParticipants([]);
-    setError(null);
-
-    const handleServerMessage = (message: ServerMessage) => {
-      switch (message.type) {
-        case 'init':
-          setElements(message.room.elements ?? []);
-          setParticipants(message.room.users ?? []);
-          break;
-        case 'draw':
-          setElements((previous) =>
-            previous.some((element) => element.id === message.element.id)
-              ? previous
-              : [...previous, message.element],
-          );
-          break;
-        case 'clear':
-          setElements([]);
-          break;
-        case 'join':
-        case 'leave':
-          setParticipants(message.users ?? []);
-          break;
-        case 'error':
-          setError(message.message);
-          break;
-        default:
-          break;
-      }
-    };
+    dispatch({ type: 'reset' });
 
     const socket = createWhiteboardSocket({
       roomId,
       userId: getUserId(),
       userName: getUserName(),
-      onMessage: handleServerMessage,
-      onOpen: () => setStatus('online'),
-      onClose: () => setStatus('offline'),
-      onError: () => setError('Не удалось подключиться к серверу'),
+      onMessage: (message: ServerMessage) => dispatch({ type: 'server_message', message }),
+      onOpen: () => setConnection({ roomId, status: 'online' }),
+      onClose: () => setConnection({ roomId, status: 'offline' }),
+      onError: () => dispatch({ type: 'error', message: 'Не удалось подключиться к серверу' }),
     });
     socketRef.current = socket;
 
@@ -80,18 +49,28 @@ export function useWhiteboard(roomId: string) {
   }, [roomId]);
 
   const addElement = useCallback((element: DrawElement) => {
-    setElements((previous) => [...previous, element]);
+    dispatch({
+      type: 'server_message',
+      message: { type: 'draw', element, from: element.author_id ?? '' },
+    });
     if (socketRef.current) {
       sendDraw(socketRef.current, element);
     }
   }, []);
 
   const clearBoard = useCallback(() => {
-    setElements([]);
+    dispatch({ type: 'server_message', message: { type: 'clear', from: '' } });
     if (socketRef.current) {
       sendClear(socketRef.current);
     }
   }, []);
 
-  return { elements, participants, status, error, addElement, clearBoard };
+  return {
+    elements: board.elements,
+    participants: board.participants,
+    status,
+    error: board.error,
+    addElement,
+    clearBoard,
+  };
 }
